@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Upload CV{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/upload_cv.css' %}">
+
+{% endblock %}
+
+{% block content %}
+<div class="container">
+{% if back_page ==  'posts' %}
+<a href="{% url 'candidates:job_posts' job_id=job.id %}" class="backLink">&larr; Back to Job-posts</a>
+{% elif back_page == 'jobs' %}
+<a href="{% url 'jobs:jobs_list'%}" class="backLink">&larr; Back to Jobs</a>
+
+{% else %}
+<a href="{% url 'dashboard' %}" class="backLink">&larr; Back to Dashboard</a>
+{% endif %}
+<h2 class="title">Upload CVs for {{ job.job_title }}</h1>
+
+{% if form.errors %}
+<div class="alert alert-danger">
+    <strong>Error:</strong>
+    <ul>
+        {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+<form method="post" enctype="multipart/form-data" id="upload-form">
+    {% csrf_token %}
+    
+    <div class="custom-file-upload">
+        <div class="drag-drop-area" id="drop-zone">
+            <p class="instructions">Drag and Drop your CV here</p>
+            <p class="orText">or</p>
+            
+        </div>
+
+        {{ form.resume_files }}
+        <p class="supportText">Only PDF, DOCX, RAR, ZIP files are supported</p>
+        <div id="file-list" class="mt-2"></div>
+    </div>
+    
+    <button type="submit" class="upload">Upload Resumes</button>
+</form>
+</div>
+<style>
+
+.upload{
+    display: inline-block;
+            background-color: #3a57e8;
+            color: white;
+            font-size: 1rem;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+    margin-top: 20px;
+}
+.custom-file-upload {
+    border: 2px dashed #ccc;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.custom-file-input {
+    display: none;
+}
+
+#file-list {
+    font-size: 0.9em;
+    color: #666;
+}
+
+.browse-text {
+    color: #007bff;
+    text-decoration: underline;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.querySelector('input[type="file"]');
+    const dropZone = document.getElementById('drop-zone');
+    const fileList = document.getElementById('file-list');
+
+    // Handle file selection
+    fileInput.addEventListener('change', function() {
+        updateFileList(this.files);
+    });
+
+    // Handle drag and drop
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#007bff';
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.borderColor = '#ccc';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#ccc';
+        fileInput.files = e.dataTransfer.files;
+        updateFileList(fileInput.files);
+    });
+
+    // Click drop zone to trigger file input
+    fileInput.addEventListener('click', () => {
+        fileInput.value = ''
+        fileInput.click()
+    });
+
+    function updateFileList(files) {
+        fileList.innerHTML = `
+            <strong>${files.length} files selected:</strong><br>
+            ${Array.from(files).map(file => file.name).join('<br>')}
+        `;
+    }
+});
+</script>
+{% endblock %}
